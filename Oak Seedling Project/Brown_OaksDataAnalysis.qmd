@@ -311,7 +311,7 @@ Height_ANOVA_plot <- ggplot(height_summary) +
     vjust = -0.5,
     size = 3) +
   ylim(0, 35) +
-  ylab("Mean seedling height (cm) ± 1 SE") +
+  ylab("Mean seedling height (cm)") +
   xlab("Microclimate treatment")
 
 # View the ANOVA figure
@@ -521,8 +521,6 @@ ggplot(Moisture_Data_Longer_AfterStorm) +
   geom_histogram(mapping = aes(x = VWC_perc), binwidth = 1)
 ```
 
-### Statistical Tests
-
 ```{r}
 # Create the linear model
 moisture_model <- lm(VWC_perc ~ Treatment, data = Moisture_Data_Longer)
@@ -530,12 +528,14 @@ moisture_model <- lm(VWC_perc ~ Treatment, data = Moisture_Data_Longer)
 # Q-Q Plot
 plot(moisture_model, which = 2)
 
-# Repeat the process for just blocks 005-008 (I did this originally for blocks 001-004, and the ANOVA was insignificant).
+# Repeat the process for just blocks 005-008 (I did this originally for blocks 001-004, and the ANOVA was insignificant so I deleted it).
 moisture_model_afterstorm <- lm(VWC_perc ~ Treatment, data = Moisture_Data_Longer_AfterStorm)
 
 # Q-Q Plot
 plot(moisture_model_afterstorm, which = 2)
 ```
+
+### Statistical Tests
 
 ```{r}
 # Print the results to an ANOVA table:
@@ -545,16 +545,7 @@ anova(moisture_model)
 anova(moisture_model_afterstorm)
 ```
 
-No difference in soil moisture (volumetric water content) between treatments for all blocks. Export the boxplot for potential use in the paper:
-
-```{r}
-# Export the boxplot figure for all blocks just in case I want to use it.
-tiff("Moisture_boxplot.tiff", units = "in", width = 5.5, height = 3.25, res = 300)
-print(Moisture_boxplot)
-dev.off()
-```
-
-There was a difference in soil moisture between treatments, though, for blocks 005-008 after the storm. Let's find out which one(s) were different.
+No difference in soil moisture (volumetric water content) between treatments for all blocks. There was a difference in soil moisture between treatments, though, for blocks 005-008 after the storm. Let's find out which one(s) were different.
 
 ```{r}
 TukeyHSD(aov(VWC_perc ~ Treatment, data = Moisture_Data_Longer_AfterStorm))
@@ -584,7 +575,7 @@ Moisture_ANOVA_plot <- ggplot(moisture_afterstorm_summary) +
     vjust = -0.5,
     size = 3) +
   ylim(0, 20) +
-  ylab("Mean volumetric water content (%) ± 1 SE") +
+  ylab("Mean volumetric water content (%)") +
   xlab("Microclimate treatment")
 
 # View the ANOVA figure
