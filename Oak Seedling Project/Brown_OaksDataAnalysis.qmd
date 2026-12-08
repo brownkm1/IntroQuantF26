@@ -201,7 +201,7 @@ Height_Moisture_AfterStorm |>
   geom_point()
 ```
 
-Honestly, it's hard to tell from the scatter plots alone if there's any relationship between seedling height and soil moisture. The second set with soil moisture on the X and seedling height on the Y looks a bit more promising. I think there will be a relationship for soil moisture and seedling height for blocks 005-008, which were measured after the storm.
+Honestly, it's hard to tell from the scatter plots alone if there's any relationship between seedling height and soil moisture. The second set with soil moisture on the X and seedling height on the Y is more visually appealing. I think there will be a relationship for soil moisture and seedling height for blocks 005-008, which were measured after the storm.
 
 ### Survival by Treatment
 
@@ -381,37 +381,73 @@ plot(VWC.lm_AfterStorm)
 # For  moisture and height data from all blocks.
 cor.test(~ VWCmean_perc + Seedling_Ht_cm, data = Height_Moisture_Joined, method = "pearson")
 
-?cor.test
-
-# Get the R^2 number
+# Create the linear model
 height_moisture.lm <- lm(Seedling_Ht_cm ~ VWCmean_perc, data = Height_Moisture_Joined)
 
-summary(height_moisture.lm)
+# Get the R-squared
+Rsq_all <- summary(height_moisture.lm)$r.squared
+Rsq_all
+
+# Get the slope
+slope_all <- coef(height_moisture.lm) [2]
+slope_all
+
+# Get the intercept
+int_all <- coef(height_moisture.lm) [1]
+int_all
 ```
+
+For all blocks, the linear equation is y = 0.04x + 15.9 and the R\^2 = 0.00049.
 
 ```{r}
 # For blocks 001-004.
 cor.test(~ VWCmean_perc + Seedling_Ht_cm, data = Height_Moisture_BeforeStorm, method = "pearson")
 
-# Get the R^2 number
+# Create the linear model
 beforestorm.lm <- lm(Seedling_Ht_cm ~ VWCmean_perc, data = Height_Moisture_BeforeStorm)
 
-summary(beforestorm.lm)
+# Get the R-squared
+Rsq_before <- summary(beforestorm.lm)$r.squared
+Rsq_before
+
+# Get the slope
+slope_before <- coef(beforestorm.lm) [2]
+slope_before
+
+# Get the intercept
+int_before <- coef(beforestorm.lm) [1]
+int_before
 ```
+
+For blocks 001-004, the linear equation is y = -3.71x + 22.3 and the R\^2 = 0.074.
 
 ```{r}
 # For blocks 005-008.
 cor.test(~ VWCmean_perc + Seedling_Ht_cm, data = Height_Moisture_AfterStorm, method = "pearson")
 
-# Get the R^2 number
+# Create the linear model
 afterstorm.lm <- lm(Seedling_Ht_cm ~ VWCmean_perc, data = Height_Moisture_AfterStorm)
 
-summary(afterstorm.lm)
+# Get the R-squared
+Rsq_after <- summary(afterstorm.lm)$r.squared
+Rsq_after
+
+# Get the slope
+slope_after <- coef(afterstorm.lm) [2]
+slope_after
+
+# Get the intercept
+int_after <- coef(afterstorm.lm) [1]
+int_after
 ```
+
+For blocks 005-008, the linear equation is y = 0.91x + 5.17 and the R\^2 = 0.11.
 
 Okay, so none of these are great candidates for a linear regression. There's a higher chance of a relationship existing between seedling height and soil moisture in blocks 005-008 after the storm.
 
 ### Figures
+
+##### Correlation
 
 ```{r}
 # Scatter plots with dashed lines of fit.
@@ -479,6 +515,77 @@ Combined_moisture_plots
 # Export the figure
 png("Cor.png", units = "in", width = 4.5, height = 8, res = 300)
 print(Combined_moisture_plots)
+dev.off()
+```
+
+##### Regression
+
+```{r}
+# Scatter plots with dashed lines of fit.
+Height_Moisture_plot_reg <- Height_Moisture_Joined |>
+  ggplot() +
+  aes(x = VWCmean_perc, y = Seedling_Ht_cm) +
+  geom_point(aes(color = Treatment)) +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", color = "black") +
+  ylab("Seedling height (cm)") +
+  xlab("Volumetric water content (%)") +
+  labs(title = "All blocks") +
+  geom_text(x = 11.13, y= 50.3, 
+            label = paste("p = 0.87")) +
+  geom_text(x = 12.51, y= 45, 
+            label = paste("R^2 = 0.00049")) +
+  geom_text(x = 12.9, y= 40, 
+            label = paste("y = 0.04x + 15.9"))
+
+BeforeStorm_plot_reg <- Height_Moisture_BeforeStorm |>
+  ggplot() +
+  aes(x = VWCmean_perc, y = Seedling_Ht_cm) +
+  geom_point(aes(color = Treatment)) +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", color = "black") +
+  ylab("Seedling height (cm)") +
+  xlab("Volumetric water content (%)") +
+  ggtitle("Blocks 001-004 (pre-storm)") +
+  geom_text(x = 0.32, y= 45.3, 
+            label = paste("p = 0.20")) +
+  geom_text(x = 0.44, y= 40, 
+            label = paste("R^2 = 0.074")) +
+  geom_text(x = 0.6, y= 35, 
+            label = paste("y = -3.71x + 22.3"))
+
+AfterStorm_plot_reg <- Height_Moisture_AfterStorm |>
+  ggplot() +
+  aes(x = VWCmean_perc, y = Seedling_Ht_cm) +
+  geom_point(aes(color = Treatment)) +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", color = "black") +
+  ylab("Seedling height (cm)") +
+  xlab("Volumetric water content (%)") +
+  ggtitle("Blocks 005-008 (post-storm)") +
+  geom_text(x = 7.27, y= 47.8, 
+            label = paste("p = 0.073")) +
+  geom_text(x = 7.47, y= 42.5, 
+            label = paste("R^2 = 0.11")) +
+  geom_text(x = 8.25, y= 37.5, 
+            label = paste("y = 0.91x + 5.17"))
+
+# View the plots
+Height_Moisture_plot_reg
+BeforeStorm_plot_reg
+AfterStorm_plot_reg
+```
+
+```{r}
+# Combine the three height-moisture plots and combine the labels for the axes.
+Combined_moisture_plots_reg <- Height_Moisture_plot_reg / BeforeStorm_plot_reg / AfterStorm_plot_reg +
+  plot_layout(axes = "collect", guides = "collect")
+
+# View the combined plot.
+Combined_moisture_plots_reg
+```
+
+```{r}
+# Export the figure
+png("Reg.png", units = "in", width = 4.5, height = 8, res = 300)
+print(Combined_moisture_plots_reg)
 dev.off()
 ```
 
@@ -593,8 +700,8 @@ dev.off()
 # View the moisture boxplot from above, for which the ANOVA was insignificant.
 Moisture_boxplot
 
-# Export the boxplot figure for all blocks just in case I want to use it.
-png("Moisture_boxplot.png", units = "in", width = 5.5, height = 3.25, res = 300)
-print(Moisture_boxplot)
-dev.off()
+# Export code for the boxplot figure for all blocks just in case I want to use it.
+# png("Moisture_boxplot.png", units = "in", width = 5.5, height = 3.25, res = 300)
+# print(Moisture_boxplot)
+# dev.off()
 ```
